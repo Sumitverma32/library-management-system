@@ -219,8 +219,9 @@
 
                 <span id="element"></span>
                 <div class="buttons">
-                    <button class="btn">Download Resume</button>
-                    <button class="btn">Visit Github </button>
+                    <button class="btn" id="downloadResume">Download Resume</button>
+                    <input type="file" id="resumeUpload" accept="application/pdf" style="display:none">
+                    <button class="btn" onclick="location.href='https://github.com/Sumitverma32'">Visit Github</button>
                 </div>
             </div>
             <div class="rightSection">
@@ -344,7 +345,42 @@
         var typed = new Typed('#element', {
             strings: ['Web developer.', ' Graphic designer.', 'freelance photographer.', 'Video Editor.'],
             typeSpeed: 50,
+        });
 
+        // Download/open resume: try to open an existing file, otherwise prompt upload
+        document.addEventListener('DOMContentLoaded', function () {
+            var btn = document.getElementById('downloadResume');
+            var upload = document.getElementById('resumeUpload');
+            var candidate = encodeURIComponent('Resume (2).pdf');
+            if (btn) {
+                btn.addEventListener('click', function () {
+                    // Try to fetch the file on the server first
+                    fetch(candidate, { method: 'HEAD' }).then(function (res) {
+                        if (res.ok) {
+                            window.open(candidate, '_blank');
+                        } else {
+                            upload.click();
+                        }
+                    }).catch(function () {
+                        // If fetch fails (file:// or CORS), try opening directly, else open file picker
+                        try {
+                            window.open(decodeURIComponent(candidate), '_blank');
+                        } catch (e) {
+                            upload.click();
+                        }
+                    });
+                });
+            }
+
+            if (upload) {
+                upload.addEventListener('change', function (e) {
+                    var file = e.target.files && e.target.files[0];
+                    if (file) {
+                        var url = URL.createObjectURL(file);
+                        window.open(url, '_blank');
+                    }
+                });
+            }
         });
     </script>
 </body>
